@@ -1,0 +1,33 @@
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],V=['home','about','portfolio','contact'];
+const S=[['Statuario Marble','t-marble','Soft grey veining on white'],['Honey Onyx','t-onyx','Backlit, translucent amber'],['Travertine','t-trav','Warm, honed, timeless'],['Quartzite','t-quartz','Dark, dense, crystalline'],['Smoked Oak','t-wood','Fluted & brushed timber'],['Brushed Bronze','t-metal','Hand-finished metal inlays']];
+const P=[['Aurelian Residence','Residential','Bodakdev, Ahmedabad','4,800 sq ft','Statuario marble, brushed bronze, fluted oak','t-marble'],['The Onyx House','Villas','Shela, Ahmedabad','7,200 sq ft','Honey onyx, travertine, smoked glass','t-onyx'],['Maison Travertine','Residential','Satellite, Ahmedabad','3,600 sq ft','Honed travertine, lime plaster, walnut','t-trav'],['Noir Clinic','Commercial','SG Highway','2,400 sq ft','Dark quartzite, bronze, ribbed glass','t-quartz'],['Timber & Brass Café','Hospitality','Prahlad Nagar','1,900 sq ft','Smoked oak, brass, terrazzo','t-wood'],['Gilded Showroom','Commercial','CG Road','3,100 sq ft','Brushed metal, black marble, mirror','t-metal'],['Surface Atelier','Surfaces','Ahmedabad','—','Curated slab library','t-night'],['Villa Calacatta','Villas','Gandhinagar','8,500 sq ft','Calacatta, onyx, bronze inlays','t-marble']];
+const IC=['M25 92V48A25 25 0 0 1 75 48V92ZM50 23V92M25 62H75','M50 4V34M26 66Q50 22 74 66ZM45 72a5 5 0 1 0 10 0a5 5 0 1 0-10 0','M24 88V58Q24 42 40 42H60Q76 42 76 58V88M18 72H82M28 88V97M72 88V97','M38 96L43 72H57L62 96ZM50 72Q28 52 40 24Q62 46 50 72M50 72Q76 56 68 30Q46 46 50 72','M18 56H82M28 56V92M72 56V92M42 56Q36 36 46 28H54Q64 36 58 56','M20 20H80V80H20ZM29 29H71V71H29ZM29 63L45 47L56 58L63 52L71 61'];const ic=i=>`<svg class="ic" viewBox="0 0 100 100"><path pathLength="1" d="${IC[i%IC.length]}"/></svg>`;$('#ab').innerHTML=ic(3);
+$('#rail').innerHTML=S.map((s,i)=>`<div class="sw rv"><div class="t ${s[1]}">${ic(i)}</div><h3>${s[0]}</h3><span>${s[2]}</span></div>`).join('');
+$('#fp').innerHTML=P.slice(0,3).map((p,i)=>`<a href="#portfolio" class="rv"><div class="t ${p[5]}">${ic(i+1)}</div><h3>${p[0]}</h3><span>${p[1]} · ${p[2]}</span></a>`).join('');
+const cats=['All',...new Set(P.map(p=>p[1]))];$('#chips').innerHTML=cats.map((c,i)=>`<button class="chip${i?'':' on'}" data-c="${c}">${c}</button>`).join('');
+$('#grid').innerHTML=P.map((p,i)=>`<div class="it rv" data-c="${p[1]}" data-i="${i}" tabindex="0"><div class="t ${p[5]}">${ic(i)}</div><h3>${p[0]}</h3><span>${p[1]} · ${p[2]}</span></div>`).join('');
+$('#chips').onclick=e=>{const c=e.target.dataset.c;if(!c)return;$$('.chip').forEach(x=>x.classList.toggle('on',x===e.target));$$('.it').forEach(i=>i.classList.toggle('x',c!='All'&&i.dataset.c!=c))};
+const lb=$('#lb'),open=i=>{const p=P[i];$('#lt').className='t '+p[5];$('#lt').innerHTML=ic(i);$('#lc').textContent=p[1];$('#ln').textContent=p[0];$('#ld').innerHTML=`<dt>Location</dt><dd>${p[2]}</dd><dt>Area</dt><dd>${p[3]}</dd><dt>Materials</dt><dd>${p[4]}</dd>`;lb.classList.add('on')};
+$('#grid').onclick=e=>{const i=e.target.closest('.it');if(i)open(i.dataset.i)};$('#grid').onkeydown=e=>{if(e.key=='Enter'&&e.target.dataset.i)open(e.target.dataset.i)};
+$('#lx').onclick=()=>lb.classList.remove('on');addEventListener('keydown',e=>{if(e.key=='Escape')lb.classList.remove('on')});
+$('#fm').onsubmit=e=>{e.preventDefault();$('#ok').textContent='Thank you — we will be in touch shortly.';e.target.reset()};
+/* router */
+function show(){let h=location.hash.slice(1);if(!V.includes(h))h='home';$$('.view').forEach(v=>v.classList.toggle('on',v.id==h));document.body.dataset.v=h;scrollTo(0,0);$$('nav a:not(.btn)').forEach(a=>a.classList.toggle('act',a.hash=='#'+h));document.body.classList.remove('mo')}
+addEventListener('hashchange',show);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.hash;if(h=='#'+document.body.dataset.v){document.body.classList.remove('mo');return}const w=$('#wipe');document.body.classList.remove('mo');w.className='on';setTimeout(()=>location.hash=h,600);setTimeout(()=>w.className='out',700);setTimeout(()=>w.className='rs',1400);setTimeout(()=>w.className='',1450)});
+$('.bg').onclick=()=>document.body.classList.toggle('mo');
+/* reveal + scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(x=>io.observe(x));
+const hd=$('header');let ly=0;const P2=$$('[data-p]');
+addEventListener('scroll',()=>{const y=scrollY;hd.classList.toggle('sc',y>40);hd.classList.toggle('hd',y>ly&&y>300);ly=y;P2.forEach(el=>el.style.translate=`0 ${y*el.dataset.p}px`)},{passive:true});
+/* preloader */
+const pre=$('#pre');let seen=0;try{seen=sessionStorage.getItem('ls')}catch(e){}
+function end(){document.body.classList.add('rd')}
+if(seen){pre.remove();end()}else{const bar=$('.bar i'),n=$('#pre b'),t0=performance.now(),D=2200;(function f(t){const p=Math.min((t-t0)/D,1),q=1-Math.pow(1-p,3);bar.style.transform=`scaleX(${q})`;n.textContent=Math.round(q*100)+'%';if(p<1)requestAnimationFrame(f);else{pre.classList.add('go');setTimeout(end,500);setTimeout(()=>pre.remove(),1500);try{sessionStorage.setItem('ls',1)}catch(e){}}})(t0)}
+const rmE=$('.room');if(rmE){const NS='http://www.w3.org/2000/svg',sv=$('.rm',rmE),nz=(i,s)=>Math.sin(i*1.3+s)*.6+Math.sin(i*.41+s*2.3)*.4;
+const tr=(el,amp,s,ox,oy)=>{const subs=el.tagName=='path'?el.getAttribute('d').split(/(?=M)/):[null];let d='';subs.forEach((sb,k)=>{let q=el;if(sb){q=document.createElementNS(NS,'path');q.setAttribute('d',sb);sv.appendChild(q)}const L=q.getTotalLength(),n=Math.max(2,Math.ceil(L/18));for(let i=0;i<=n;i++){const p=q.getPointAtLength(L*i/n);d+=(i?'L':'M')+(p.x+nz(i+k*3,s)*amp+ox).toFixed(1)+' '+(p.y+nz(i+k*3,s+4)*amp+oy).toFixed(1)}if(sb)q.remove()});return d};
+const mk=(d,c,el)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',c);const t=el.getAttribute('transform');if(t)p.setAttribute('transform',t);return p};
+$$('.f',sv).forEach((el,i)=>{const fl=mk(tr(el,2.5,i,3,2.5)+'Z','fl',el);fl.setAttribute('fill',el.getAttribute('fill'));const s2=mk(tr(el,2,i*3+2,-1.5,1),'st2',el),st=mk(tr(el,1.5,i*2+1,0,0),'st',el);st.setAttribute('pathLength',1);st.style.setProperty('--d',(i*.03)+'s');el.replaceWith(fl,s2,st)});
+$$('.ln',sv).forEach((el,i)=>{const p=mk(tr(el,1.3,i+9,0,0),'ln',el),sy=el.getAttribute('style');if(sy)p.setAttribute('style',sy);el.replaceWith(p)});
+const lt=$('.lts');lt.onclick=()=>{const d=rmE.classList.toggle('dim');lt.setAttribute('aria-pressed',d);lt.textContent=d?'Lights on':'Lights off'}}
+show();
